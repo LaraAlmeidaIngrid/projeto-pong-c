@@ -241,3 +241,27 @@ void xywindow(int x1, int y1, int x2, int y2, int border) {
 
     wrefresh(my_screen);
 }
+
+void ler_teclado(int *r1_x, int *r2_x, int TAM_RAQUETE, int LINHAS ){
+
+    nodelay(stdscr, TRUE); // função para a bola não congelar enquanto aguarda a tecla ser apertada
+    keypad(stdscr, TRUE); // função para reconhecer as setas do teclado
+    int tecla;
+
+    while((tecla = getch()) != ERR){       // aqui o while deixa o funcionamento das teclas em loop
+        
+        if ((tecla == 'w' || tecla == 'W') && *r1_x > 1){  // a tecla w será usada pra subir
+            (*r1_x)--;
+        }
+        if((tecla == 's' || tecla == 'S') && (*r1_x + TAM_RAQUETE - 1) < LINHAS - 2){ // a tecla s é usada para descer
+            (*r1_x)++;
+        }
+        if((tecla == KEY_UP && *r2_x > 1)){ // já aqui é a seta para cima 
+            (*r2_x)--;
+        }
+        if(tecla == KEY_DOWN && (*r2_x + TAM_RAQUETE - 1) < LINHAS - 2){ // seta para baixo
+            (*r2_x)++;
+        }
+    }
+
+}

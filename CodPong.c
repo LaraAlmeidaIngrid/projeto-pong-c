@@ -54,18 +54,8 @@ int main(void) {
         // Renderiza a Bola na matriz
         xyprintch(bola_x, bola_y, 'O');
 
-        // Movimentação autônoma das raquetes (Simulação de jogo)
-        if (bola_x > r2_x + 1 && r2_x + TAM_RAQUETE - 1 < LINHAS - 2) {
-            r2_x++;
-        } else if (bola_x < r2_x + 1 && r2_x > 1) {
-            r2_x--;
-        }
-
-        if (bola_x > r1_x + 1 && r1_x + TAM_RAQUETE - 1 < LINHAS - 2) {
-            r1_x++;
-        } else if (bola_x < r1_x + 1 && r1_x > 1) {
-            r1_x--;
-        }
+        // Função que utiliza as teclas para mover as raquetes
+        ler_teclado(&r1_x, &r2_x, TAM_RAQUETE, LINHAS );
 
         // Atualização da posição da bola
         bola_x += vx;
