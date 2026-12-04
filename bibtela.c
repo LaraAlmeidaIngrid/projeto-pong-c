@@ -19,7 +19,9 @@ void init_screen(int x, int y) {
     initscr();
     my_screen = newwin(x, y, 0, 0);
     cbreak();
-    echo();
+    noecho();  // para as letras não aparecerem nas bordas do programa
+    nodelay(my_screen, TRUE); // função para a bola não congelar enquanto aguarda a tecla ser apertada
+    keypad(my_screen, TRUE); // função para reconhecer as setas do teclado
     wrefresh(my_screen);
 }
 
@@ -244,11 +246,11 @@ void xywindow(int x1, int y1, int x2, int y2, int border) {
 
 void ler_teclado(int *r1_x, int *r2_x, int TAM_RAQUETE, int LINHAS ){
 
-    nodelay(stdscr, TRUE); // função para a bola não congelar enquanto aguarda a tecla ser apertada
-    keypad(stdscr, TRUE); // função para reconhecer as setas do teclado
+    
     int tecla;
 
-    while((tecla = getch()) != ERR){       // aqui o while deixa o funcionamento das teclas em loop
+
+    while((tecla = wgetch(my_screen)) != ERR){       // aqui o while deixa o funcionamento das teclas em loop
         
         if ((tecla == 'w' || tecla == 'W') && *r1_x > 1){  // a tecla w será usada pra subir
             (*r1_x)--;
