@@ -3,17 +3,13 @@
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
-/*#include <locale.h>
-#include <windows.h>*/
 
 #define LINHAS 24
 #define COLUNAS 80
 #define TAM_RAQUETE 4
+#define PONTOS_VITORIA 5
 
 int main(void) {
-    /*SetConsoleOutputCP(65001);
-    SetConsoleCP(65001);
-    setlocale(LC_ALL, "");*/
     srand((unsigned int) time(NULL));
 
     init_screen(LINHAS, COLUNAS);
@@ -34,21 +30,25 @@ int main(void) {
     int pontos_p1 = 0;
     int pontos_p2 = 0;
 
-    for (int ciclo = 0; ciclo < 400; ciclo++) {
-        clear_screen();
+    // 1. Limpa a tela e desenha o cenário fixo UMA ÚNICA VEZ antes do loop
+    clear_screen();
+    xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2);
+    for (int i = 2; i < LINHAS - 1; i += 2) {
+        xyprint(i, COLUNAS / 2, "|");
+    }
 
-        // Desenha a borda da quadra
-        xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2);
+    // 2. Loop principal do jogo (encerra em 400 ciclos ou ao atingir 5 pontos)
+    for (int ciclo = 0; ciclo < 400 && pontos_p1 < PONTOS_VITORIA && pontos_p2 < PONTOS_VITORIA; ciclo++) {
+        // Guarda as posições atuais antes de atualizar
+        int ant_r1_x = r1_x;
+        int ant_r2_x = r2_x;
+        int ant_bola_x = bola_x;
+        int ant_bola_y = bola_y;
 
         // Renderiza Placar
         xyprintint(1, 25, "P1: %d", pontos_p1);
         xyprint(1, 38, "|");
         xyprintint(1, 45, "P2: %d", pontos_p2);
-
-        // Desenha a rede central pontilhada
-        for (int i = 2; i < LINHAS - 1; i += 2) {
-            xyprint(i, COLUNAS / 2, "|");
-        }
 
         // Renderiza as Raquetes com bloco sólido nativo do curses (border = 3)
         xywindow(r1_x, 3, r1_x + TAM_RAQUETE - 1, 3, 3);
@@ -57,7 +57,7 @@ int main(void) {
         // Renderiza a Bola na matriz
         xyprintch(bola_x, bola_y, 'O');
 
-        // Função que utiliza as teclas para mover as raquetes
+        // Lê as teclas para mover as raquetes
         ler_teclado(&r1_x, &r2_x, TAM_RAQUETE, LINHAS);
 
         // Atualização da posição da bola
@@ -97,21 +97,50 @@ int main(void) {
             vx = (rand() % 2 == 0) ? 1 : -1;
         }
 
-        usleep(40000); // 40ms por frame (~25 FPS)
+        // Pausa de 40ms para manter a taxa de quadros (~25 FPS)
+        usleep(40000);
+
+        // Apaga apenas a posição anterior da bola (se ela não estiver no último ciclo)
+        xyprintch(ant_bola_x, ant_bola_y, ' ');
+
+        // Restaura o traço da rede central se a bola acabou de passar por cima dele
+        if (ant_bola_y == COLUNAS / 2 && ant_bola_x >= 2 && ant_bola_x < LINHAS - 1 && ant_bola_x % 2 == 0) {
+            xyprint(ant_bola_x, COLUNAS / 2, "|");
+        }
+
+        // Apaga as posições antigas das raquetes somente se elas mudaram de lugar
+        if (ant_r1_x != r1_x) {
+            for (int k = 0; k < TAM_RAQUETE; k++) {
+                xyprintch(ant_r1_x + k, 3, ' ');
+            }
+        }
+        if (ant_r2_x != r2_x) {
+            for (int k = 0; k < TAM_RAQUETE; k++) {
+                xyprintch(ant_r2_x + k, COLUNAS - 4, ' ');
+            }
+        }
     }
 
-    // Tela de encerramento
+     // 3. Tela de encerramento
+    extern WINDOW *my_screen; // Acessa a janela global criada em bibtela.c
+
     clear_screen();
     xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 1);
     xyprint(10, 30, "=== FIM DE JOGO ===");
 
-    char msg_placar[80];
-    snprintf(msg_placar, sizeof(msg_placar), "Placar Final: P1 [%d] x [%d] P2", pontos_p1, pontos_p2);
-    xyprint(12, 24, msg_placar);
+    xyprint(12, 24, "Placar Final: ");
+    xyprintint(12, 38, "P1: %d", pontos_p1);
+    xyprint(12, 45, "x");
+    xyprintint(12, 48, "P2: %d", pontos_p2);
 
-    xyprint(15, 23, "Pressione qualquer tecla para sair...");
-    xygetch(15, 60);
+    xyprint(15, 20, "Pressione qualquer tecla para sair...");
+
+    flushinp();                  // Limpa teclas antigas do jogo
+    nodelay(my_screen, FALSE);   // Faz my_screen esperar uma tecla
+    wgetch(my_screen);           // Aguarda qualquer tecla para fechar
 
     end_screen();
     return 0;
+
+
 }
