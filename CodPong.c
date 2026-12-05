@@ -3,14 +3,17 @@
 #include <stdlib.h>
 #include <time.h>
 #include <unistd.h>
-#include <locale.h>
+/*#include <locale.h>
+#include <windows.h>*/
 
 #define LINHAS 24
 #define COLUNAS 80
 #define TAM_RAQUETE 4
 
 int main(void) {
-    setlocale(LC_ALL, "");
+    /*SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
+    setlocale(LC_ALL, "");*/
     srand((unsigned int) time(NULL));
 
     init_screen(LINHAS, COLUNAS);
@@ -47,15 +50,15 @@ int main(void) {
             xyprint(i, COLUNAS / 2, "|");
         }
 
-        // Renderiza as Raquetes
-        xyvline(3, r1_x, r1_x + TAM_RAQUETE - 1, "█");
-        xyvline(COLUNAS - 4, r2_x, r2_x + TAM_RAQUETE - 1, "█");
+        // Renderiza as Raquetes com bloco sólido nativo do curses (border = 3)
+        xywindow(r1_x, 3, r1_x + TAM_RAQUETE - 1, 3, 3);
+        xywindow(r2_x, COLUNAS - 4, r2_x + TAM_RAQUETE - 1, COLUNAS - 4, 3);
 
         // Renderiza a Bola na matriz
         xyprintch(bola_x, bola_y, 'O');
 
         // Função que utiliza as teclas para mover as raquetes
-        ler_teclado(&r1_x, &r2_x, TAM_RAQUETE, LINHAS );
+        ler_teclado(&r1_x, &r2_x, TAM_RAQUETE, LINHAS);
 
         // Atualização da posição da bola
         bola_x += vx;

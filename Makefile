@@ -2,7 +2,7 @@
 
 # Linka códigos-objeto (cria executável bibtela)
 default: bibtela.c libbibtela.a
-	gcc -I/usr/include t04_pong.c -o pong -L. -l bibtela -l ncursesw -lm
+	gcc -I/usr/include CodPong.c -o pong -L. -l bibtela -l ncursesw -lm
 
 # Compila bibtela.c (cria código-objeto bibtela.o)
 libbibtela.a: bibtela.o

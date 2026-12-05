@@ -19,9 +19,9 @@ void init_screen(int x, int y) {
     initscr();
     my_screen = newwin(x, y, 0, 0);
     cbreak();
-    noecho();  // para as letras não aparecerem nas bordas do programa
+    noecho();                 // para as letras não aparecerem nas bordas do programa
     nodelay(my_screen, TRUE); // função para a bola não congelar enquanto aguarda a tecla ser apertada
-    keypad(my_screen, TRUE); // função para reconhecer as setas do teclado
+    keypad(my_screen, TRUE);  // função para reconhecer as setas do teclado
     wrefresh(my_screen);
 }
 
@@ -201,54 +201,59 @@ void xyvline(int y, int x1, int x2, const char *ch) {
 }
 
 /**
- * End screen created by ini_screen function.
+ * Draw a window border using native curses ACS characters.
  * 
- * @param[in] x1 coordinate line of uppper left coordinate.
- * @param[in] y1 coordenate column of uppper left coordinate.
+ * @param[in] x1 coordinate line of upper left coordinate.
+ * @param[in] y1 coordinate column of upper left coordinate.
  * @param[in] x2 coordinate line of down right coordinate.
- * @param[in] y2 coordenate column of down right coordinate.
- * @param[in] border type of window. 1-Single, 2-Double, 3-Bold.
+ * @param[in] y2 coordinate column of down right coordinate.
+ * @param[in] border type of window. 1-Single, 2-Double (fallback to single), 3-Bold (block).
  * 
  */
 void xywindow(int x1, int y1, int x2, int y2, int border) {
-    char *b[18] = {"┌","┐","┘","└","─","│","╔","╗","╝","╚","═","║","█","█","█","█","█","█"};
-    int z=0;
+    chtype tl, tr, br, bl, h, v;
 
-    // desloc index to correct type character set
-    z = (border - 1) * 6;
+    if (border == 3) {
+        tl = tr = br = bl = h = v = ACS_BLOCK;
+    } else {
+        tl = ACS_ULCORNER;
+        tr = ACS_URCORNER;
+        br = ACS_LRCORNER;
+        bl = ACS_LLCORNER;
+        h  = ACS_HLINE;
+        v  = ACS_VLINE;
+    }
 
-    // uppper left corner
-    xygoto(x1, y1);
-    wprintw(my_screen, "%s", b[z]);
+    // Upper left corner
+    mvwaddch(my_screen, x1, y1, tl);
 
-    // uppper right corner
-    xygoto(x1, y2);
-    wprintw(my_screen, "%s", b[z+1]);
+    // Upper right corner
+    mvwaddch(my_screen, x1, y2, tr);
 
-    // down left corner
-    xygoto(x2, y1);
-    wprintw(my_screen, "%s", b[z+3]);
+    // Down left corner
+    mvwaddch(my_screen, x2, y1, bl);
 
-    // down right corner
-    xygoto(x2, y2);
-    wprintw(my_screen, "%s", b[z+2]);
+    // Down right corner
+    mvwaddch(my_screen, x2, y2, br);
 
     // Horizontal bars
-    xyhline(x1, y1+1, y2-1, b[z+4]);
-    xyhline(x2, y1+1, y2-1, b[z+4]);
+    for (int y = y1 + 1; y <= y2 - 1; y++) {
+        mvwaddch(my_screen, x1, y, h);
+        mvwaddch(my_screen, x2, y, h);
+    }
 
     // Vertical bars
-    xyvline(y1, x1+1, x2-1, b[z+5]);
-    xyvline(y2, x1+1, x2-1, b[z+5]);
+    for (int x = x1 + 1; x <= x2 - 1; x++) {
+        mvwaddch(my_screen, x, y1, v);
+        mvwaddch(my_screen, x, y2, v);
+    }
 
     wrefresh(my_screen);
 }
 
 void ler_teclado(int *r1_x, int *r2_x, int TAM_RAQUETE, int LINHAS ){
 
-    
     int tecla;
-
 
     while((tecla = wgetch(my_screen)) != ERR){       // aqui o while deixa o funcionamento das teclas em loop
         
