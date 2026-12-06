@@ -14,142 +14,164 @@ int main(void) {
 
     init_screen(LINHAS, COLUNAS);
 
+    // ==========================================
+    // 0. TELA INICIAL DE BOAS-VINDAS
+    // ==========================================
+    clear_screen();
+    xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2); // Desenha a borda externa
+
+    xyprint(5, 28, "=========================");
+    xyprint(6, 28, "    BEM-VINDO AO PONG    ");
+    xyprint(7, 28, "=========================");
+
+    xyprint(10, 22, "CONTROLES:");
+    xyprint(11, 22, "Jogador 1 (Esquerda): W / S");
+    xyprint(12, 22, "Jogador 2 (Direita) : Setas");
+
+    xyprint(15, 22, "OBJETIVO:");
+    xyprintint(16, 22, "Vence quem fizer %d pontos primeiro!", PONTOS_VITORIA);
+
+    xyprint(20, 23, "Pressione qualquer tecla para comecar...");
+
+    esperar_teclado(1); // Coloca o teclado em modo bloqueante (espera digitar)
+    xygetch(20, 63);    // Aguarda o jogador apertar qualquer tecla
+    // ==========================================
+
     char jogar_novamente;
 
     do {
-    // Posições iniciais das raquetes na matriz
-    int r1_x = 10;
-    int r2_x = 10;
+        // Posições iniciais das raquetes na matriz
+        int r1_x = 10;
+        int r2_x = 10;
 
-    // Coordenadas da bola (centro da matriz)
-    int bola_x = LINHAS / 2;
-    int bola_y = COLUNAS / 2;
+        // Coordenadas da bola (centro da matriz)
+        int bola_x = LINHAS / 2;
+        int bola_y = COLUNAS / 2;
 
-    // Vetores de velocidade da bola
-    int vx = (rand() % 2 == 0) ? 1 : -1;
-    int vy = (rand() % 2 == 0) ? 1 : -1;
+        // Vetores de velocidade da bola
+        int vx = (rand() % 2 == 0) ? 1 : -1;
+        int vy = (rand() % 2 == 0) ? 1 : -1;
 
-    // Placar
-    int pontos_p1 = 0;
-    int pontos_p2 = 0;
+        // Placar
+        int pontos_p1 = 0;
+        int pontos_p2 = 0;
 
-    // 1. Limpa a tela e desenha o cenário fixo UMA ÚNICA VEZ antes do loop
-    clear_screen();
-    xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2);
-    for (int i = 2; i < LINHAS - 1; i += 2) {
-        xyprint(i, COLUNAS / 2, "|");
-    }
-     
-    esperar_teclado(0);
-
-    // 2. Loop principal do jogo (encerra ao atingir 5 pontos)
-    while (pontos_p1 < PONTOS_VITORIA && pontos_p2 < PONTOS_VITORIA) {
-        // Guarda as posições atuais antes de atualizar
-        int ant_r1_x = r1_x;
-        int ant_r2_x = r2_x;
-        int ant_bola_x = bola_x;
-        int ant_bola_y = bola_y;
-
-        // Renderiza Placar
-        xyprintint(1, 25, "P1: %d", pontos_p1);
-        xyprint(1, 38, "|");
-        xyprintint(1, 45, "P2: %d", pontos_p2);
-
-        // Renderiza as Raquetes com bloco sólido nativo do curses (border = 3)
-        xywindow(r1_x, 3, r1_x + TAM_RAQUETE - 1, 3, 3);
-        xywindow(r2_x, COLUNAS - 4, r2_x + TAM_RAQUETE - 1, COLUNAS - 4, 3);
-
-        // Renderiza a Bola na matriz
-        xyprintch(bola_x, bola_y, 'O');
-
-        // Lê as teclas para mover as raquetes
-        ler_teclado(&r1_x, &r2_x, TAM_RAQUETE, LINHAS);
-
-        // Atualização da posição da bola
-        bola_x += vx;
-        bola_y += vy;
-
-        // Colisão com as bordas superior e inferior da matriz
-        if (bola_x <= 1 || bola_x >= LINHAS - 2) {
-            vx = -vx;
+        // 1. Limpa a tela e desenha o cenário fixo UMA ÚNICA VEZ antes do loop
+        clear_screen();
+        xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2);
+        for (int i = 2; i < LINHAS - 1; i += 2) {
+            xyprint(i, COLUNAS / 2, "|");
         }
+         
+        esperar_teclado(0); // Volta para modo não-bloqueante para o jogo rodar fluido
 
-        // Colisão com a Raquete 1 (Esquerda)
-        if (bola_y == 4 && bola_x >= r1_x && bola_x <= r1_x + TAM_RAQUETE - 1) {
-            vy = -vy;
-        }
+        // 2. Loop principal do jogo (encerra ao atingir 5 pontos)
+        while (pontos_p1 < PONTOS_VITORIA && pontos_p2 < PONTOS_VITORIA) {
+            // Guarda as posições atuais antes de atualizar
+            int ant_r1_x = r1_x;
+            int ant_r2_x = r2_x;
+            int ant_bola_x = bola_x;
+            int ant_bola_y = bola_y;
 
-        // Colisão com a Raquete 2 (Direita)
-        if (bola_y == COLUNAS - 5 && bola_x >= r2_x && bola_x <= r2_x + TAM_RAQUETE - 1) {
-            vy = -vy;
-        }
+            // Renderiza Placar
+            xyprintint(1, 25, "P1: %d", pontos_p1);
+            xyprint(1, 38, "|");
+            xyprintint(1, 45, "P2: %d", pontos_p2);
 
-        // Ponto do Jogador 2 (Bola passou da esquerda)
-        if (bola_y <= 1) {
-            pontos_p2++;
-            bola_x = LINHAS / 2;
-            bola_y = COLUNAS / 2;
-            vy = 1;
-            vx = (rand() % 2 == 0) ? 1 : -1;
-        }
+            // Renderiza as Raquetes com bloco sólido nativo do curses (border = 3)
+            xywindow(r1_x, 3, r1_x + TAM_RAQUETE - 1, 3, 3);
+            xywindow(r2_x, COLUNAS - 4, r2_x + TAM_RAQUETE - 1, COLUNAS - 4, 3);
 
-        // Ponto do Jogador 1 (Bola passou da direita)
-        if (bola_y >= COLUNAS - 2) {
-            pontos_p1++;
-            bola_x = LINHAS / 2;
-            bola_y = COLUNAS / 2;
-            vy = -1;
-            vx = (rand() % 2 == 0) ? 1 : -1;
-        }
+            // Renderiza a Bola na matriz
+            xyprintch(bola_x, bola_y, 'O');
 
-        // Pausa de 40ms para manter a taxa de quadros (~25 FPS)
-        usleep(40000);
+            // Lê as teclas para mover as raquetes
+            ler_teclado(&r1_x, &r2_x, TAM_RAQUETE, LINHAS);
 
-        // Apaga apenas a posição anterior da bola (se ela não estiver no último ciclo)
-        xyprintch(ant_bola_x, ant_bola_y, ' ');
+            // Atualização da posição da bola
+            bola_x += vx;
+            bola_y += vy;
 
-        // Restaura o traço da rede central se a bola acabou de passar por cima dele
-        if (ant_bola_y == COLUNAS / 2 && ant_bola_x >= 2 && ant_bola_x < LINHAS - 1 && ant_bola_x % 2 == 0) {
-            xyprint(ant_bola_x, COLUNAS / 2, "|");
-        }
+            // Colisão com as bordas superior e inferior da matriz
+            if (bola_x <= 1 || bola_x >= LINHAS - 2) {
+                vx = -vx;
+            }
 
-        // Apaga as posições antigas das raquetes somente se elas mudaram de lugar
-        if (ant_r1_x != r1_x) {
-            for (int k = 0; k < TAM_RAQUETE; k++) {
-                xyprintch(ant_r1_x + k, 3, ' ');
+            // Colisão com a Raquete 1 (Esquerda)
+            if (bola_y == 4 && bola_x >= r1_x && bola_x <= r1_x + TAM_RAQUETE - 1) {
+                vy = -vy;
+            }
+
+            // Colisão com a Raquete 2 (Direita)
+            if (bola_y == COLUNAS - 5 && bola_x >= r2_x && bola_x <= r2_x + TAM_RAQUETE - 1) {
+                vy = -vy;
+            }
+
+            // Ponto do Jogador 2 (Bola passou da esquerda)
+            if (bola_y <= 1) {
+                pontos_p2++;
+                bola_x = LINHAS / 2;
+                bola_y = COLUNAS / 2;
+                vy = 1;
+                vx = (rand() % 2 == 0) ? 1 : -1;
+            }
+
+            // Ponto do Jogador 1 (Bola passou da direita)
+            if (bola_y >= COLUNAS - 2) {
+                pontos_p1++;
+                bola_x = LINHAS / 2;
+                bola_y = COLUNAS / 2;
+                vy = -1;
+                vx = (rand() % 2 == 0) ? 1 : -1;
+            }
+
+            // Pausa de 40ms para manter a taxa de quadros (~25 FPS)
+            usleep(40000);
+
+            // Apaga apenas a posição anterior da bola
+            xyprintch(ant_bola_x, ant_bola_y, ' ');
+
+            // Restaura o traço da rede central se a bola acabou de passar por cima dele
+            if (ant_bola_y == COLUNAS / 2 && ant_bola_x >= 2 && ant_bola_x < LINHAS - 1 && ant_bola_x % 2 == 0) {
+                xyprint(ant_bola_x, COLUNAS / 2, "|");
+            }
+
+            // Apaga as posições antigas das raquetes somente se elas mudaram de lugar
+            if (ant_r1_x != r1_x) {
+                for (int k = 0; k < TAM_RAQUETE; k++) {
+                    xyprintch(ant_r1_x + k, 3, ' ');
+                }
+            }
+            if (ant_r2_x != r2_x) {
+                for (int k = 0; k < TAM_RAQUETE; k++) {
+                    xyprintch(ant_r2_x + k, COLUNAS - 4, ' ');
+                }
             }
         }
-        if (ant_r2_x != r2_x) {
-            for (int k = 0; k < TAM_RAQUETE; k++) {
-                xyprintch(ant_r2_x + k, COLUNAS - 4, ' ');
-            }
+
+        // 3. Tela de encerramento
+        clear_screen();
+        xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 1);
+        xyprint(10, 30, "=== FIM DE JOGO ===");
+
+        if (pontos_p1 >= PONTOS_VITORIA) {
+            xyprint(11, 29, "VENCEDOR: JOGADOR 1!");
+        } else {
+            xyprint(11, 29, "VENCEDOR: JOGADOR 2!");
         }
-    }
 
-     // 3. Tela de encerramento
-    clear_screen();
-    xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 1);
-    xyprint(10, 30, "=== FIM DE JOGO ===");
+        xyprint(12, 24, "Placar Final: ");
+        xyprintint(12, 38, "P1: %d", pontos_p1);
+        xyprint(12, 45, "x");
+        xyprintint(12, 48, "P2: %d", pontos_p2);
 
-    if (pontos_p1 >= PONTOS_VITORIA) {
-        xyprint(11, 29, "VENCEDOR: JOGADOR 1!");
-    } else {
-        xyprint(11, 29, "VENCEDOR: JOGADOR 2!");
-    }
+        xyprint(15, 20, "Deseja jogar novamente? (S/N): ");
 
-    xyprint(12, 24, "Placar Final: ");
-    xyprintint(12, 38, "P1: %d", pontos_p1);
-    xyprint(12, 45, "x");
-    xyprintint(12, 48, "P2: %d", pontos_p2);
-
-    xyprint(15, 20, "Deseja jogar novamente? (S/N): ");
-
-    esperar_teclado(1); // o programa espera o jogador digitar a resposta
-    jogar_novamente = xygetch(16, 54);
+        esperar_teclado(1);
+        jogar_novamente = xygetch(16, 54);
 
     } while (jogar_novamente == 's' || jogar_novamente == 'S');
 
     end_screen();
     return 0;
-
 }
