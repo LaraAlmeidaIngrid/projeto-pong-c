@@ -14,6 +14,9 @@ int main(void) {
 
     init_screen(LINHAS, COLUNAS);
 
+    char jogar_novamente;
+
+    do {
     // ==========================================
     // 0. TELA INICIAL DE BOAS-VINDAS
     // ==========================================
@@ -31,15 +34,17 @@ int main(void) {
     xyprint(15, 22, "OBJETIVO:");
     xyprintint(16, 22, "Vence quem fizer %d pontos primeiro!", PONTOS_VITORIA);
 
-    xyprint(20, 23, "Pressione qualquer tecla para comecar...");
-
+    xyprint(17, 22, "ESCOLHA O MODO DE JOGO:");
+    xyprint(18, 22, "[1] 1 JOGADOR (Contra o PC)");
+    xyprint(19, 22, "[2] 2 JOGADORES (Contra um colega)");
+    xyprint(21, 22, "Digite 1 ou 2 e aperte Enter: ");
+    
     esperar_teclado(1); // Coloca o teclado em modo bloqueante (espera digitar)
-    xygetch(20, 63);    // Aguarda o jogador apertar qualquer tecla
+    char modo_jogo = xygetch(21, 52);   // faz a leitura do "1" e "2" que o jogador digitar 
+
     // ==========================================
 
-    char jogar_novamente;
 
-    do {
         // Posições iniciais das raquetes na matriz
         int r1_x = 10;
         int r2_x = 10;
@@ -88,6 +93,16 @@ int main(void) {
             // Lê as teclas para mover as raquetes
             ler_teclado(&r1_x, &r2_x, TAM_RAQUETE, LINHAS);
 
+            if (modo_jogo == '1') {
+                if (rand() % 10 < 7) {   // 70% de chance do pc vencer caso o jogador queira jogar contra o pc
+                    if (bola_x > r2_x + 1 && r2_x + TAM_RAQUETE - 1 < LINHAS - 2) {
+                        r2_x++;
+                    } else if (bola_x < r2_x + 1 && r2_x > 1){
+                        r2_x--;
+                    }
+                }
+            }
+
             // Atualização da posição da bola
             bola_x += vx;
             bola_y += vy;
@@ -125,8 +140,8 @@ int main(void) {
                 vx = (rand() % 2 == 0) ? 1 : -1;
             }
 
-            // Pausa de 40ms para manter a taxa de quadros (~25 FPS)
-            usleep(40000);
+            // Pausa de 55ms para deixar o jogo mais lento e fácil de controlar 
+            usleep(55000);
 
             // Apaga apenas a posição anterior da bola
             xyprintch(ant_bola_x, ant_bola_y, ' ');
@@ -168,7 +183,7 @@ int main(void) {
         xyprint(15, 20, "Deseja jogar novamente? (S/N): ");
 
         esperar_teclado(1);
-        jogar_novamente = xygetch(16, 54);
+        jogar_novamente = xygetch(15, 51);
 
     } while (jogar_novamente == 's' || jogar_novamente == 'S');
 
