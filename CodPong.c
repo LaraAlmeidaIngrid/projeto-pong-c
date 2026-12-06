@@ -14,6 +14,9 @@ int main(void) {
 
     init_screen(LINHAS, COLUNAS);
 
+    char jogar_novamente;
+
+    do {
     // Posições iniciais das raquetes na matriz
     int r1_x = 10;
     int r2_x = 10;
@@ -36,9 +39,11 @@ int main(void) {
     for (int i = 2; i < LINHAS - 1; i += 2) {
         xyprint(i, COLUNAS / 2, "|");
     }
+     
+    esperar_teclado(0);
 
-    // 2. Loop principal do jogo (encerra em 400 ciclos ou ao atingir 5 pontos)
-    for (int ciclo = 0; ciclo < 400 && pontos_p1 < PONTOS_VITORIA && pontos_p2 < PONTOS_VITORIA; ciclo++) {
+    // 2. Loop principal do jogo (encerra ao atingir 5 pontos)
+    while (pontos_p1 < PONTOS_VITORIA && pontos_p2 < PONTOS_VITORIA) {
         // Guarda as posições atuais antes de atualizar
         int ant_r1_x = r1_x;
         int ant_r2_x = r2_x;
@@ -122,25 +127,29 @@ int main(void) {
     }
 
      // 3. Tela de encerramento
-    extern WINDOW *my_screen; // Acessa a janela global criada em bibtela.c
-
     clear_screen();
     xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 1);
     xyprint(10, 30, "=== FIM DE JOGO ===");
+
+    if (pontos_p1 >= PONTOS_VITORIA) {
+        xyprint(11, 29, "VENCEDOR: JOGADOR 1!");
+    } else {
+        xyprint(11, 29, "VENCEDOR: JOGADOR 2!");
+    }
 
     xyprint(12, 24, "Placar Final: ");
     xyprintint(12, 38, "P1: %d", pontos_p1);
     xyprint(12, 45, "x");
     xyprintint(12, 48, "P2: %d", pontos_p2);
 
-    xyprint(15, 20, "Pressione qualquer tecla para sair...");
+    xyprint(15, 20, "Deseja jogar novamente? (S/N): ");
 
-    flushinp();                  // Limpa teclas antigas do jogo
-    nodelay(my_screen, FALSE);   // Faz my_screen esperar uma tecla
-    wgetch(my_screen);           // Aguarda qualquer tecla para fechar
+    esperar_teclado(1); // o programa espera o jogador digitar a resposta
+    jogar_novamente = xygetch(16, 54);
+
+    } while (jogar_novamente == 's' || jogar_novamente == 'S');
 
     end_screen();
     return 0;
-
 
 }

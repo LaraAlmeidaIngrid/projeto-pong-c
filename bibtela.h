@@ -32,5 +32,6 @@ void xyscanfint(int x, int y, const char* mask, int* number);
 void xyscanfloat(int x, int y, const char* mask, float* number);
 char xygetch(int x, int y);
 void ler_teclado(int *r1_x, int *r2_x, int TAM_RAQUETE, int LINHAS ); // função para mover as raquetes a partir do teclado
+void esperar_teclado(int ativar); // função para o jogador poder jogar novamente a partir da tela de fim de jogo
 
 #endif

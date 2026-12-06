@@ -251,7 +251,7 @@ void xywindow(int x1, int y1, int x2, int y2, int border) {
     wrefresh(my_screen);
 }
 
-void ler_teclado(int *r1_x, int *r2_x, int TAM_RAQUETE, int LINHAS ){
+void ler_teclado(int *r1_x, int *r2_x, int TAM_RAQUETE, int LINHAS ){ // função para movimentar as teclas
 
     int tecla;
 
@@ -271,4 +271,13 @@ void ler_teclado(int *r1_x, int *r2_x, int TAM_RAQUETE, int LINHAS ){
         }
     }
 
+}
+
+void esperar_teclado(int ativar) { // controla se a leitura do teclado vai pausar o jogo ou não
+    if (ativar == 1){ // espera o jogador digitar
+        flushinp(); // limpar as teclas que ficaram apertadas durante o jogo
+        nodelay(my_screen, FALSE);
+    } else{
+        nodelay(my_screen, TRUE); // aqui o getch vai ler o teclado sem travar o loop principal do jogo
+    }
 }
