@@ -44,6 +44,26 @@ int main(void) {
 
     // ==========================================
 
+    clear_screen();
+    xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2);
+
+    xyprint(6, 25, "ESCOLHA A VELOCIDADE DA BOLA:"); // o jogador decide a dificuldade do jogo
+    xyprint(9, 25, "[1] FACIL (lenta)");
+    xyprint(10, 25, "[2] MEDIO (normal)");
+    xyprint(11, 25, "[3] DIFICIL (rapida)");
+    xyprint(14, 25, "Digite 1, 2 ou 3 e aperte Enter: ");
+
+    esperar_teclado(1);
+    char nivel = xygetch(14, 58);
+
+    int tempo_frame = 55000; // padrão
+    if (nivel == '1'){
+        tempo_frame = 75000; // lento
+    } else if (nivel == '3'){
+        tempo_frame == 35000; // rápido
+    }
+
+    // ==========================================
 
         // Posições iniciais das raquetes na matriz
         int r1_x = 10;
@@ -141,7 +161,7 @@ int main(void) {
             }
 
             // Pausa de 55ms para deixar o jogo mais lento e fácil de controlar 
-            usleep(55000);
+            usleep(tempo_frame);
 
             // Apaga apenas a posição anterior da bola
             xyprintch(ant_bola_x, ant_bola_y, ' ');
