@@ -11,6 +11,15 @@
 #include <locale.h>
 #include <string.h>
 #include <wchar.h>
+//-----------------------------
+
+//paleta de cores do jogo
+#define COR_BORDA   1
+#define COR_P1      2
+#define COR_P2      3
+#define COR_PLACAR  4
+#define COR_TITULO  5
+#define COR_BOLA    6
 
 /*
 * Function prototypes
@@ -33,5 +42,8 @@ void xyscanfloat(int x, int y, const char* mask, float* number);
 char xygetch(int x, int y);
 void ler_teclado(int *r1_x, int *r2_x, int TAM_RAQUETE, int LINHAS ); // função para mover as raquetes a partir do teclado
 void esperar_teclado(int ativar); // função para o jogador poder jogar novamente a partir da tela de fim de jogo
+void init_cores(void); 
+void ativar_cor(int cor);  // funções para adicionar cores a partir da ncurses
+void desativar_cor(int cor);
 
 #endif

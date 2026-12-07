@@ -281,3 +281,23 @@ void esperar_teclado(int ativar) { // controla se a leitura do teclado vai pausa
         nodelay(my_screen, TRUE); // aqui o getch vai ler o teclado sem travar o loop principal do jogo
     }
 }
+
+void init_cores(void) {
+    if (has_colors()) {
+        start_color();
+        init_pair(COR_BORDA, COLOR_BLUE, COLOR_BLACK); // Bordas azuis
+        init_pair(COR_P1, COLOR_CYAN, COLOR_BLACK); // Jogador 1 em ciano
+        init_pair(COR_P2, COLOR_RED, COLOR_BLACK); // Jogador 2 em vermelho
+        init_pair(COR_BOLA, COLOR_YELLOW, COLOR_BLACK); // Bola amarela
+        init_pair(COR_PLACAR, COLOR_GREEN, COLOR_BLACK); // Placar verde
+        init_pair(COR_TITULO, COLOR_MAGENTA, COLOR_BLACK); // Títulos em magenta/roxo
+    }
+}
+
+void ativar_cor(int cor) {
+    wattron(my_screen, COLOR_PAIR(cor) | A_BOLD); // Liga a cor em negrito/brilhante
+}
+
+void desativar_cor(int cor) {
+    wattroff(my_screen, COLOR_PAIR(cor) | A_BOLD); // Desliga a cor para não vazar no resto
+}

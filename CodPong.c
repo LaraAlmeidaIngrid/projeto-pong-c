@@ -13,6 +13,7 @@ int main(void) {
     srand((unsigned int) time(NULL));
 
     init_screen(LINHAS, COLUNAS);
+    init_cores(); // para colorir o jogo
 
     char jogar_novamente;
 
@@ -21,11 +22,16 @@ int main(void) {
     // 0. TELA INICIAL DE BOAS-VINDAS
     // ==========================================
     clear_screen();
-    xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2); // Desenha a borda externa
 
+    ativar_cor(COR_BORDA);
+    xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2); // Desenha a borda externa
+    desativar_cor(COR_BORDA);
+    
+    ativar_cor(COR_TITULO);
     xyprint(5, 28, "=========================");
     xyprint(6, 28, "    BEM-VINDO AO PONG    ");
     xyprint(7, 28, "=========================");
+    desativar_cor(COR_TITULO);
 
     xyprint(10, 22, "CONTROLES:");
     xyprint(11, 22, "Jogador 1 (Esquerda): W / S");
@@ -83,10 +89,12 @@ int main(void) {
 
         // 1. Limpa a tela e desenha o cenário fixo UMA ÚNICA VEZ antes do loop
         clear_screen();
+        ativar_cor(COR_BORDA);
         xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2);
         for (int i = 2; i < LINHAS - 1; i += 2) {
             xyprint(i, COLUNAS / 2, "|");
         }
+        desativar_cor(COR_BORDA);
          
         esperar_teclado(0); // Volta para modo não-bloqueante para o jogo rodar fluido
 
@@ -99,16 +107,25 @@ int main(void) {
             int ant_bola_y = bola_y;
 
             // Renderiza Placar
+            ativar_cor(COR_PLACAR);
             xyprintint(1, 25, "P1: %d", pontos_p1);
             xyprint(1, 38, "|");
             xyprintint(1, 45, "P2: %d", pontos_p2);
+            desativar_cor(COR_PLACAR);
 
             // Renderiza as Raquetes com bloco sólido nativo do curses (border = 3)
+            ativar_cor(COR_P1);
             xywindow(r1_x, 3, r1_x + TAM_RAQUETE - 1, 3, 3);
+            desativar_cor(COR_P1);
+
+            ativar_cor(COR_P2);
             xywindow(r2_x, COLUNAS - 4, r2_x + TAM_RAQUETE - 1, COLUNAS - 4, 3);
+            desativar_cor(COR_P2);
 
             // Renderiza a Bola na matriz
+            ativar_cor(COR_BOLA);
             xyprintch(bola_x, bola_y, 'O');
+            desativar_cor(COR_BOLA);
 
             // Lê as teclas para mover as raquetes
             ler_teclado(&r1_x, &r2_x, TAM_RAQUETE, LINHAS);
@@ -168,7 +185,9 @@ int main(void) {
 
             // Restaura o traço da rede central se a bola acabou de passar por cima dele
             if (ant_bola_y == COLUNAS / 2 && ant_bola_x >= 2 && ant_bola_x < LINHAS - 1 && ant_bola_x % 2 == 0) {
+                ativar_cor(COR_BORDA);
                 xyprint(ant_bola_x, COLUNAS / 2, "|");
+                desativar_cor(COR_BORDA);
             }
 
             // Apaga as posições antigas das raquetes somente se elas mudaram de lugar
@@ -186,14 +205,22 @@ int main(void) {
 
         // 3. Tela de encerramento
         clear_screen();
-        xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 1);
-        xyprint(10, 30, "=== FIM DE JOGO ===");
 
+        ativar_cor(COR_BORDA);
+        xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 1);
+        desativar_cor(COR_BORDA);
+
+        ativar_cor(COR_TITULO);
+        xyprint(10, 30, "=== FIM DE JOGO ===");
+        desativar_cor(COR_TITULO);
+
+        ativar_cor(COR_PLACAR);
         if (pontos_p1 >= PONTOS_VITORIA) {
             xyprint(11, 29, "VENCEDOR: JOGADOR 1!");
         } else {
             xyprint(11, 29, "VENCEDOR: JOGADOR 2!");
         }
+        desativar_cor(COR_PLACAR);
 
         xyprint(12, 24, "Placar Final: ");
         xyprintint(12, 38, "P1: %d", pontos_p1);
