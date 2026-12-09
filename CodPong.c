@@ -18,9 +18,9 @@ int main(void) {
     char jogar_novamente;
 
     do {
-    // ==========================================
+
     // 0. TELA INICIAL DE BOAS-VINDAS
-    // ==========================================
+
     clear_screen();
 
     ativar_cor(COR_BORDA);
@@ -28,10 +28,14 @@ int main(void) {
     desativar_cor(COR_BORDA);
     
     ativar_cor(COR_TITULO);
-    xyprint(5, 28, "=========================");
-    xyprint(6, 28, "    BEM-VINDO AO PONG    ");
-    xyprint(7, 28, "=========================");
+    xyprint(3, 27, "      BEM-VINDO AO      ");
+    xyprint(4, 27, " ____   ___  _   _  ____ ");
+    xyprint(5, 27, "|  _ \\ / _ \\| \\ | |/ ___|");
+    xyprint(6, 27, "| |_) | | | |  \\| | |  _ ");
+    xyprint(7, 27, "|  __/| |_| | |\\  | |_| |");
+    xyprint(8, 27, "|_|    \\___/|_| \\_|\\____|");
     desativar_cor(COR_TITULO);
+
 
     xyprint(10, 22, "CONTROLES:");
     xyprint(11, 22, "Jogador 1 (Esquerda): W / S");
@@ -51,14 +55,24 @@ int main(void) {
     // ==========================================
 
     clear_screen();
+    ativar_cor(COR_BORDA);
     xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2);
+    desativar_cor(COR_BORDA);
 
-    xyprint(6, 25, "ESCOLHA A VELOCIDADE DA BOLA:"); // o jogador decide a dificuldade do jogo
-    xyprint(9, 25, "[1] FACIL (lenta)");
-    xyprint(10, 25, "[2] MEDIO (normal)");
-    xyprint(11, 25, "[3] DIFICIL (rapida)");
-    xyprint(14, 25, "Digite 1, 2 ou 3 e aperte Enter: ");
+    ativar_cor(COR_TITULO);
+    xyprint(5, 22, "+-----------------------------------+");
+    xyprint(6, 22, "|   ESCOLHA A VELOCIDADE DA BOLA    |");
+    xyprint(7, 22, "+-----------------------------------+");
+    xyprint(8,  22, "|                                   |");
+    xyprint(9,  22, "|   [1] FACIL   (lenta)     [>  ]   |");
+    xyprint(10, 22, "|   [2] MEDIO   (normal)    [>> ]   |");
+    xyprint(11, 22, "|   [3] DIFICIL (rapida)    [>>>]   |");
+    xyprint(12, 22, "|                                   |");
+    xyprint(13, 22, "+-----------------------------------+");
+    desativar_cor(COR_TITULO);
+    xyprint(15, 22, "Digite 1, 2 ou 3 e aperte Enter: ");
 
+   
     esperar_teclado(1);
     char nivel = xygetch(14, 58);
 
@@ -207,25 +221,28 @@ int main(void) {
         clear_screen();
 
         ativar_cor(COR_BORDA);
-        xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 1);
+        xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2);
         desativar_cor(COR_BORDA);
 
         ativar_cor(COR_TITULO);
-        xyprint(10, 30, "=== FIM DE JOGO ===");
+        xyprint(4, 18, " ___ ___ __  __   ___  ___     _  ___   ___  ___  ");
+        xyprint(5, 18, "| __|_ _|  \\/  | |   \\| __|   | |/ _ \\ / __|/ _ \\ ");
+        xyprint(6, 18, "| _| | || |\\/| | | |) | _|  _ | | (_) | (_ | (_) |");
+        xyprint(7, 18, "|_| |___|_|  |_| |___/|___| \\__/ \\___/ \\___|\\___/ ");
         desativar_cor(COR_TITULO);
 
         ativar_cor(COR_PLACAR);
         if (pontos_p1 >= PONTOS_VITORIA) {
-            xyprint(11, 29, "VENCEDOR: JOGADOR 1!");
+            xyprint(10, 27, "*** VENCEDOR: JOGADOR 1! ***");
         } else {
-            xyprint(11, 29, "VENCEDOR: JOGADOR 2!");
+            xyprint(10, 27, "*** VENCEDOR: JOGADOR 2! ***");
         }
         desativar_cor(COR_PLACAR);
 
-        xyprint(12, 24, "Placar Final: ");
-        xyprintint(12, 38, "P1: %d", pontos_p1);
-        xyprint(12, 45, "x");
-        xyprintint(12, 48, "P2: %d", pontos_p2);
+        xyprint(12, 26, "Placar Final: ");
+        xyprintint(12, 40, "P1: %d", pontos_p1);
+        xyprint(12, 46, "x");
+        xyprintint(12, 49, "P2: %d", pontos_p2);
 
         xyprint(15, 20, "Deseja jogar novamente? (S/N): ");
 
