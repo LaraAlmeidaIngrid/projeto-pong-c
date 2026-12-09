@@ -20,6 +20,7 @@ void init_screen(int x, int y) {
     my_screen = newwin(x, y, 0, 0);
     cbreak();
     noecho();                 // para as letras não aparecerem nas bordas do programa
+    curs_set(0); // Esconde o cursor branco em cima da bola
     nodelay(my_screen, TRUE); // função para a bola não congelar enquanto aguarda a tecla ser apertada
     keypad(my_screen, TRUE);  // função para reconhecer as setas do teclado
     wrefresh(my_screen);
@@ -214,7 +215,7 @@ void xywindow(int x1, int y1, int x2, int y2, int border) {
     chtype tl, tr, br, bl, h, v;
 
     if (border == 3) {
-        tl = tr = br = bl = h = v = ACS_BLOCK;
+        tl = tr = br = bl = h = v = ' ' | A_REVERSE;
     } else {
         tl = ACS_ULCORNER;
         tr = ACS_URCORNER;
@@ -285,12 +286,14 @@ void esperar_teclado(int ativar) { // controla se a leitura do teclado vai pausa
 void init_cores(void) {
     if (has_colors()) {
         start_color();
-        init_pair(COR_BORDA, COLOR_YELLOW, COLOR_BLACK); // Bordas azuis
-        init_pair(COR_P1, COLOR_CYAN, COLOR_BLACK); // Jogador 1 em ciano
-        init_pair(COR_P2, COLOR_RED, COLOR_BLACK); // Jogador 2 em vermelho
-        init_pair(COR_BOLA, COLOR_BLUE, COLOR_BLACK); // Bola amarela
-        init_pair(COR_PLACAR, COLOR_MAGENTA, COLOR_BLACK); // Placar verde
-        init_pair(COR_TITULO, COLOR_MAGENTA, COLOR_BLACK); // Títulos em magenta/roxo
+        use_default_colors();
+
+        init_pair(COR_BORDA, COLOR_YELLOW, -1); // Bordas azuis
+        init_pair(COR_P1, COLOR_CYAN, -1); // Jogador 1 em ciano
+        init_pair(COR_P2, COLOR_RED, -1); // Jogador 2 em vermelho
+        init_pair(COR_BOLA, COLOR_BLUE, -1); // Bola amarela
+        init_pair(COR_PLACAR, COLOR_MAGENTA, -1); // Placar verde
+        init_pair(COR_TITULO, COLOR_MAGENTA, -1); // Títulos em magenta/roxo
     }
 }
 
