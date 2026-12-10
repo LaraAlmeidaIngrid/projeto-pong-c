@@ -258,13 +258,13 @@ void ler_teclado(int *r1_x, int *r2_x, int TAM_RAQUETE, int LINHAS ){ // funçã
 
     while((tecla = wgetch(my_screen)) != ERR){       // aqui o while deixa o funcionamento das teclas em loop
         
-        if ((tecla == 'w' || tecla == 'W') && *r1_x > 1){  // a tecla w será usada pra subir
+        if ((tecla == 'w' || tecla == 'W') && *r1_x > 3){  // a tecla w será usada pra subir
             (*r1_x)--;
         }
         if((tecla == 's' || tecla == 'S') && (*r1_x + TAM_RAQUETE - 1) < LINHAS - 2){ // a tecla s é usada para descer
             (*r1_x)++;
         }
-        if((tecla == KEY_UP && *r2_x > 1)){ // já aqui é a seta para cima 
+        if((tecla == KEY_UP && *r2_x > 3)){ // já aqui é a seta para cima 
             (*r2_x)--;
         }
         if(tecla == KEY_DOWN && (*r2_x + TAM_RAQUETE - 1) < LINHAS - 2){ // seta para baixo

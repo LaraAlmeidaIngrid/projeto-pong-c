@@ -105,11 +105,12 @@ int main(void) {
         clear_screen();
         ativar_cor(COR_BORDA);
         xywindow(0, 0, LINHAS - 1, COLUNAS - 1, 2);
-        for (int i = 2; i < LINHAS - 1; i += 2) {
+        xyhline(2, 1, COLUNAS - 2, "-"); // barra divisória do placar
+        for (int i = 3; i < LINHAS - 1; i += 2) { // começa a rede na linha 3
             xyprint(i, COLUNAS / 2, "|");
         }
         desativar_cor(COR_BORDA);
-         
+        
         esperar_teclado(0); // Volta para modo não-bloqueante para o jogo rodar fluido
 
         // 2. Loop principal do jogo (encerra ao atingir 5 pontos)
@@ -121,11 +122,20 @@ int main(void) {
             int ant_bola_y = bola_y;
 
             // Renderiza Placar
-            ativar_cor(COR_PLACAR);
-            xyprintint(1, 25, "P1: %d", pontos_p1);
-            xyprint(1, 38, "|");
-            xyprintint(1, 45, "P2: %d", pontos_p2);
-            desativar_cor(COR_PLACAR);
+            // Placar Jogador 1 (ciano, combinando com a raquete 1)
+            ativar_cor(COR_P1);
+            xyprintint(1, 18, "[ P1: %d ]", pontos_p1);
+            desativar_cor(COR_P1);
+
+            // Separador central estilizado
+            ativar_cor(COR_TITULO);
+            xyprint(1, 37, "~ VS ~");
+            desativar_cor(COR_TITULO);
+
+            // Placar Jogador 2 (rosa, combinando com a raquete 2)
+            ativar_cor(COR_P2);
+            xyprintint(1, 48, "[ P2: %d ]", pontos_p2);
+            desativar_cor(COR_P2);
 
             // Renderiza as Raquetes com bloco sólido nativo do curses (border = 3)
             ativar_cor(COR_P1);
@@ -148,7 +158,7 @@ int main(void) {
                 if (rand() % 10 < 7) {   // 70% de chance do pc vencer caso o jogador queira jogar contra o pc
                     if (bola_x > r2_x + 1 && r2_x + TAM_RAQUETE - 1 < LINHAS - 2) {
                         r2_x++;
-                    } else if (bola_x < r2_x + 1 && r2_x > 1){
+                    } else if (bola_x < r2_x + 1 && r2_x > 3){
                         r2_x--;
                     }
                 }
@@ -159,7 +169,7 @@ int main(void) {
             bola_y += vy;
 
             // Colisão com as bordas superior e inferior da matriz
-            if (bola_x <= 1 || bola_x >= LINHAS - 2) {
+            if (bola_x <= 3 || bola_x >= LINHAS - 2) {
                 vx = -vx;
             }
 
@@ -198,7 +208,7 @@ int main(void) {
             xyprintch(ant_bola_x, ant_bola_y, ' ');
 
             // Restaura o traço da rede central se a bola acabou de passar por cima dele
-            if (ant_bola_y == COLUNAS / 2 && ant_bola_x >= 2 && ant_bola_x < LINHAS - 1 && ant_bola_x % 2 == 0) {
+            if (ant_bola_y == COLUNAS / 2 && ant_bola_x >= 3 && ant_bola_x < LINHAS - 1 && ant_bola_x % 2 == 1) {
                 ativar_cor(COR_BORDA);
                 xyprint(ant_bola_x, COLUNAS / 2, "|");
                 desativar_cor(COR_BORDA);
